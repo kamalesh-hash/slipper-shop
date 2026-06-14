@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Categories | Admin</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/admin.css">
+    <link rel="stylesheet" href="../css/auth.css">
+</head>
+<body class="admin-body">
+<div class="admin-layout">
+    <aside class="admin-sidebar">
+        <div class="admin-logo"><h2>ÉLÉGANCE</h2><span>Admin Panel</span></div>
+        <nav class="admin-nav">
+            <a href="index.html" class="admin-nav-link"><i class="fas fa-th-large"></i> Dashboard</a>
+            <a href="products.html" class="admin-nav-link"><i class="fas fa-shoe-prints"></i> Products</a>
+            <a href="orders.html" class="admin-nav-link"><i class="fas fa-shopping-cart"></i> Orders</a>
+            <a href="categories.html" class="admin-nav-link active"><i class="fas fa-tags"></i> Categories</a>
+            <a href="users.html" class="admin-nav-link"><i class="fas fa-users"></i> Users</a>
+        </nav>
+        <div class="admin-sidebar-footer"><a href="#" id="adminLogout"><i class="fas fa-sign-out-alt"></i> Logout</a></div>
+    </aside>
+    <main class="admin-main">
+        <header class="admin-header"><h1>Categories</h1><div class="admin-user"><span id="adminName"></span></div></header>
+        <div class="admin-card" style="margin-bottom:32px;">
+            <div class="admin-card-header"><h3 id="catFormTitle">Add Category</h3><button id="cancelCatEdit" class="btn btn-outline" style="padding:8px 16px;font-size:12px;display:none;">Cancel</button></div>
+            <form class="admin-form" id="catForm">
+                <input type="hidden" name="id" id="catId" value="0">
+                <div class="admin-form-grid">
+                    <div class="form-group"><label>Name *</label><input type="text" name="name" id="catName" required></div>
+                    <div class="form-group"><label>Image URL</label><input type="url" name="image" id="catImage"></div>
+                    <div class="form-group" style="grid-column:1/-1;"><label>Description</label><textarea name="description" id="catDesc" rows="2"></textarea></div>
+                </div>
+                <button type="submit" class="btn btn-primary" style="margin-top:12px;" id="catBtn"><i class="fas fa-plus"></i> Add</button>
+            </form>
+        </div>
+        <div class="admin-card">
+            <div class="admin-card-header"><h3>All Categories</h3></div>
+            <div class="admin-table-wrap"><table class="admin-table">
+                <thead><tr><th>Image</th><th>Name</th><th>Products</th><th>Actions</th></tr></thead>
+                <tbody id="catsTable"></tbody>
+            </table></div>
+        </div>
+    </main>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+<script src="../js/admin.js"></script>
+<script>
+function loadCats() {
+    $.get('../api/categories.php?action=all', function(cats) {
+        let html = '';
+        cats.forEach(function(c) {
+            html += '<tr><td><img src="'+(c.image||'')+'" style="width:50px;height:50px;object-fit:cover;border-radius:6px;"></td>';
+            html += '<td><strong>'+c.name+'</strong><br><small>'+c.slug+'</small></td>';
+            html += '<td>'+c.product_count+' products</td>';
+            html += '<td class="actions-cell"><button class="action-btn edit" onclick="editCat('+c.id+',\''+c.name+'\',\''+encodeURIComponent(c.description||'')+'\',\''+encodeURIComponent(c.image||'')+'\')"><i class="fas fa-edit"></i></button>';
+            html += '<button class="action-btn delete" onclick="deleteCat('+c.id+')"><i class="fas fa-trash"></i></button></td></tr>';
+        });
+        $('#catsTable').html(html);
+    });
+}
+function editCat(id,name,desc,img) {
+    $('#catId').val(id); $('#catName').val(name); $('#catDesc').val(decodeURIComponent(desc)); $('#catImage').val(decodeURIComponent(img));
+    $('#catFormTitle').text('Edit Category'); $('#catBtn').html('<i class="fas fa-save"></i> Update'); $('#cancelCatEdit').show();
+}
+function deleteCat(id) {
+    if (!confirm('Delete?')) return;
+    $.post('../api/admin.php', {action:'delete_category',id:id}, function() { loadCats(); });
+}
+$('#cancelCatEdit').on('click', function() { $('#catForm')[0].reset(); $('#catId').val(0); $('#catFormTitle').text('Add Category'); $('#catBtn').html('<i class="fas fa-plus"></i> Add'); $(this).hide(); });
+$('#catForm').on('submit', function(e) {
+    e.preventDefault();
+    $.post('../api/admin.php', $(this).serialize()+'&action=save_category', function(res) { if(res.success){$('#catForm')[0].reset();$('#catId').val(0);$('#catFormTitle').text('Add Category');$('#catBtn').html('<i class="fas fa-plus"></i> Add');$('#cancelCatEdit').hide();loadCats();} });
+});
+$(document).ready(function() { loadCats(); });
+</script>
+</body>
+</html>

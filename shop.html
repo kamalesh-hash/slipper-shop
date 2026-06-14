@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shop | ÉLÉGANCE</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/pages.css">
+</head>
+<body>
+<!-- Top Bar -->
+<div class="top-bar"><div class="container"><div class="top-bar-left"><span><i class="fas fa-truck"></i> Free shipping on orders above ₹2,000</span></div><div class="top-bar-right" id="topBarAuth"></div></div></div>
+<!-- Navbar -->
+<nav class="navbar" id="navbar"><div class="container">
+    <a href="index.html" class="nav-logo"><span class="logo-text">ÉLÉGANCE</span><span class="logo-sub">Luxury Slippers</span></a>
+    <div class="nav-search"><form class="search-form" onsubmit="return false;"><input type="text" id="liveSearch" placeholder="Search..." autocomplete="off"><button><i class="fas fa-search"></i></button></form><div class="search-results" id="searchResults"></div></div>
+    <div class="nav-links" id="navLinks">
+        <a href="index.html" class="nav-link">Home</a><a href="shop.html" class="nav-link active">Shop</a>
+        <a href="shop.html?category=men" class="nav-link">Men</a><a href="shop.html?category=women" class="nav-link">Women</a>
+        <a href="cart.html" class="nav-link nav-cart"><i class="fas fa-shopping-bag"></i><span class="cart-badge" id="cartBadge">0</span></a>
+    </div>
+    <button class="nav-toggle" id="navToggle"><span></span><span></span><span></span></button>
+</div></nav>
+
+<!-- Page Header -->
+<section class="page-header"><div class="container"><h1>Our Collection</h1><p>Discover luxury at every step</p></div></section>
+
+<section class="section" style="padding-top:40px;">
+<div class="container">
+<div class="shop-layout">
+    <!-- Sidebar -->
+    <aside class="shop-sidebar">
+        <div class="filter-group">
+            <h4><i class="fas fa-tags"></i> Categories</h4>
+            <div id="categoryFilters"><!-- JS --></div>
+        </div>
+        <div class="filter-group">
+            <h4><i class="fas fa-sliders-h"></i> Price Range</h4>
+            <div class="form-row" style="gap:8px;">
+                <input type="number" id="minPrice" placeholder="Min" class="filter-input">
+                <input type="number" id="maxPrice" placeholder="Max" class="filter-input">
+            </div>
+            <button onclick="applyFilters()" class="btn btn-gold" style="width:100%;margin-top:12px;padding:10px;">Apply</button>
+        </div>
+        <div class="filter-group">
+            <h4><i class="fas fa-sort"></i> Sort By</h4>
+            <select id="sortBy" class="filter-select" onchange="applyFilters()">
+                <option value="newest">Newest</option>
+                <option value="price_low">Price: Low to High</option>
+                <option value="price_high">Price: High to Low</option>
+                <option value="name">Name A-Z</option>
+            </select>
+        </div>
+    </aside>
+    <!-- Products -->
+    <div class="shop-main">
+        <div class="shop-topbar"><span id="productCount"></span></div>
+        <div class="products-grid" id="shopGrid"><!-- JS --></div>
+    </div>
+</div>
+</div>
+</section>
+
+<!-- Footer -->
+<footer class="footer">
+    <div class="footer-wave"><svg viewBox="0 0 1440 100" preserveAspectRatio="none"><path d="M0,40 C360,100 720,0 1080,60 C1260,90 1380,40 1440,50 L1440,100 L0,100 Z" fill="currentColor"/></svg></div>
+    <div class="container"><div class="footer-bottom"><p>&copy; 2026 ÉLÉGANCE. All rights reserved.</p></div></div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+<script src="js/main.js"></script>
+<script>
+const params = new URLSearchParams(window.location.search);
+let currentCategory = params.get('category') || '';
+
+$(document).ready(function() {
+    // Load category filters
+    $.get('api/categories.php?action=list', function(cats) {
+        let html = '<a href="shop.html" class="filter-link ' + (!currentCategory ? 'active' : '') + '">All Products</a>';
+        cats.forEach(function(c) {
+            html += '<a href="shop.html?category=' + c.slug + '" class="filter-link ' + (currentCategory === c.slug ? 'active' : '') + '">' + c.name + '</a>';
+        });
+        $('#categoryFilters').html(html);
+    });
+    applyFilters();
+});
+
+function applyFilters() {
+    let url = 'api/products.php?action=all';
+    if (currentCategory) url += '&category=' + currentCategory;
+    const min = $('#minPrice').val();
+    const max = $('#maxPrice').val();
+    if (min) url += '&min_price=' + min;
+    if (max) url += '&max_price=' + max;
+    url += '&sort=' + ($('#sortBy').val() || 'newest');
+
+    $.get(url, function(products) {
+        $('#productCount').text(products.length + ' products found');
+        if (products.length === 0) {
+            $('#shopGrid').html('<div class="empty-state"><i class="fas fa-search"></i><h3>No products found</h3><p>Try adjusting your filters</p></div>');
+        } else {
+            $('#shopGrid').html(renderProductCards(products));
+            checkFadeIn();
+        }
+    });
+}
+</script>
+</body>
+</html>

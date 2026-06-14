@@ -1,0 +1,24 @@
+{
+  "$schema": "https://railway.com/railway.schema.json",
+  "build": {
+    "builder": "DOCKERFILE",
+    "dockerfilePath": "Dockerfile"
+  },
+  "deploy": {
+    "healthcheckPath": "/",
+    "restartPolicyType": "ON_FAILURE"
+  },
+  "environments": {
+    "production": {
+      "variables": {
+        "SQLITE_PATH": "/data/store.db"
+      },
+      "volumes": [
+        {
+          "name": "slipper-shop-data",
+          "mountPath": "/data"
+        }
+      ]
+    }
+  }
+}

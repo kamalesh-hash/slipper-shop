@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Users | Admin</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/admin.css">
+    <link rel="stylesheet" href="../css/auth.css">
+</head>
+<body class="admin-body">
+<div class="admin-layout">
+    <aside class="admin-sidebar">
+        <div class="admin-logo"><h2>ÉLÉGANCE</h2><span>Admin Panel</span></div>
+        <nav class="admin-nav">
+            <a href="index.html" class="admin-nav-link"><i class="fas fa-th-large"></i> Dashboard</a>
+            <a href="products.html" class="admin-nav-link"><i class="fas fa-shoe-prints"></i> Products</a>
+            <a href="orders.html" class="admin-nav-link"><i class="fas fa-shopping-cart"></i> Orders</a>
+            <a href="categories.html" class="admin-nav-link"><i class="fas fa-tags"></i> Categories</a>
+            <a href="users.html" class="admin-nav-link active"><i class="fas fa-users"></i> Users</a>
+        </nav>
+        <div class="admin-sidebar-footer"><a href="#" id="adminLogout"><i class="fas fa-sign-out-alt"></i> Logout</a></div>
+    </aside>
+    <main class="admin-main">
+        <header class="admin-header"><h1>Users</h1><div class="admin-user"><span id="adminName"></span></div></header>
+        <div class="admin-card">
+            <div class="admin-card-header"><h3>All Users</h3></div>
+            <div class="admin-table-wrap"><table class="admin-table">
+                <thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Role</th><th>Joined</th></tr></thead>
+                <tbody id="usersTable"></tbody>
+            </table></div>
+        </div>
+    </main>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+<script src="../js/admin.js"></script>
+<script>
+$(document).ready(function() {
+    $.get('../api/admin.php?action=users', function(users) {
+        let html = '';
+        users.forEach(function(u) {
+            const badge = u.role==='admin' ? 'status-shipped' : 'status-active';
+            html += '<tr><td><strong>'+u.full_name+'</strong></td><td>'+u.email+'</td>';
+            html += '<td>'+(u.phone||'—')+'</td>';
+            html += '<td><span class="status-badge '+badge+'">'+u.role.charAt(0).toUpperCase()+u.role.slice(1)+'</span></td>';
+            html += '<td>'+new Date(u.created_at).toLocaleDateString()+'</td></tr>';
+        });
+        $('#usersTable').html(html);
+    });
+});
+</script>
+</body>
+</html>

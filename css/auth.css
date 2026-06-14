@@ -1,0 +1,112 @@
+/* ===== AUTH PAGES ===== */
+.auth-body { background: var(--bg-primary); min-height: 100vh; }
+
+.auth-container {
+    display: grid; grid-template-columns: 1fr 1fr;
+    min-height: 100vh;
+}
+
+.auth-left {
+    position: relative; overflow: hidden;
+}
+.auth-left img {
+    width: 100%; height: 100%; object-fit: cover;
+}
+.auth-left-overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(to top, rgba(0,0,0,0.8), rgba(0,0,0,0.2));
+    display: flex; flex-direction: column; justify-content: flex-end;
+    padding: 60px; color: #fff;
+}
+.auth-left-overlay h2 {
+    font-family: var(--font-heading); font-size: 42px;
+    letter-spacing: 4px; margin-bottom: 12px;
+}
+.auth-left-overlay p { font-size: 16px; color: var(--gold-light); max-width: 400px; }
+
+.auth-right {
+    display: flex; align-items: center; justify-content: center; padding: 40px;
+}
+
+.auth-form-wrapper { width: 100%; max-width: 420px; }
+
+.auth-logo {
+    font-family: var(--font-heading); font-size: 24px; font-weight: 700;
+    letter-spacing: 3px; color: var(--black); display: block; margin-bottom: 32px;
+}
+
+.auth-form-wrapper h1 {
+    font-family: var(--font-heading); font-size: 32px; margin-bottom: 4px;
+}
+.auth-subtitle { color: var(--text-secondary); font-size: 14px; margin-bottom: 28px; }
+
+.auth-alert {
+    padding: 12px 16px; border-radius: 8px; font-size: 13px;
+    margin-bottom: 20px; display: flex; align-items: center; gap: 8px;
+}
+.auth-alert-error { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
+.auth-alert-success { background: #f0fdf4; color: #166534; border: 1px solid #bbf7d0; }
+
+.auth-form { display: flex; flex-direction: column; gap: 18px; }
+
+.form-group {
+    display: flex; flex-direction: column; gap: 6px; position: relative;
+}
+.form-group label {
+    font-size: 12px; font-weight: 600; text-transform: uppercase;
+    letter-spacing: 1px; color: var(--text-secondary);
+}
+.form-group label i { color: var(--gold); margin-right: 4px; }
+
+.form-group input, .form-group select, .form-group textarea {
+    padding: 12px 16px; border: 1.5px solid var(--border); border-radius: 10px;
+    font-family: var(--font-body); font-size: 14px; background: var(--white);
+    transition: var(--transition); outline: none;
+}
+.form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+    border-color: var(--gold); box-shadow: 0 0 0 3px rgba(201,169,110,0.15);
+}
+
+.toggle-password {
+    position: absolute; right: 12px; bottom: 12px; background: none;
+    border: none; cursor: pointer; color: var(--text-light); font-size: 14px;
+}
+
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+.btn-block { width: 100%; justify-content: center; margin-top: 8px; }
+
+.auth-footer {
+    margin-top: 28px; text-align: center; font-size: 14px; color: var(--text-secondary);
+}
+.auth-footer a { color: var(--gold-dark); font-weight: 600; }
+.auth-footer a:hover { color: var(--gold); }
+.auth-back {
+    display: inline-flex; align-items: center; gap: 6px;
+    margin-top: 12px; font-size: 13px; color: var(--text-light) !important;
+}
+
+.auth-demo-box {
+    margin-top: 28px; padding: 16px; background: var(--bg-secondary);
+    border-radius: 10px; border: 1px solid var(--border);
+}
+.auth-demo-box h4 {
+    font-family: var(--font-body); font-size: 12px; font-weight: 600;
+    text-transform: uppercase; letter-spacing: 1px; color: var(--text-secondary);
+    margin-bottom: 12px;
+}
+.demo-accounts { display: flex; gap: 8px; }
+.demo-btn {
+    flex: 1; padding: 10px; border: 1.5px solid var(--border); border-radius: 8px;
+    background: var(--white); cursor: pointer; font-family: var(--font-body);
+    font-size: 12px; font-weight: 500; transition: var(--transition);
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+}
+.demo-btn:hover { border-color: var(--gold); background: rgba(201,169,110,0.05); }
+.demo-btn i { color: var(--gold); }
+
+@media (max-width: 768px) {
+    .auth-container { grid-template-columns: 1fr; }
+    .auth-left { display: none; }
+    .form-row { grid-template-columns: 1fr; }
+}

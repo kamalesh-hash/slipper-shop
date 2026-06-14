@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product | ÉLÉGANCE</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/pages.css">
+</head>
+<body>
+<!-- Top Bar -->
+<div class="top-bar"><div class="container"><div class="top-bar-left"><span><i class="fas fa-truck"></i> Free shipping on orders above ₹2,000</span></div><div class="top-bar-right" id="topBarAuth"></div></div></div>
+<!-- Navbar -->
+<nav class="navbar" id="navbar"><div class="container">
+    <a href="index.html" class="nav-logo"><span class="logo-text">ÉLÉGANCE</span><span class="logo-sub">Luxury Slippers</span></a>
+    <div class="nav-search"><form class="search-form" onsubmit="return false;"><input type="text" id="liveSearch" placeholder="Search..." autocomplete="off"><button><i class="fas fa-search"></i></button></form><div class="search-results" id="searchResults"></div></div>
+    <div class="nav-links" id="navLinks">
+        <a href="index.html" class="nav-link">Home</a><a href="shop.html" class="nav-link">Shop</a>
+        <a href="cart.html" class="nav-link nav-cart"><i class="fas fa-shopping-bag"></i><span class="cart-badge" id="cartBadge">0</span></a>
+    </div>
+    <button class="nav-toggle" id="navToggle"><span></span><span></span><span></span></button>
+</div></nav>
+
+<section class="section" style="padding-top:40px;">
+<div class="container">
+    <div class="breadcrumb" id="breadcrumb"></div>
+    <div class="product-detail" id="productDetail"><!-- Loaded via JS --></div>
+</div>
+</section>
+
+<section class="section" style="background:var(--bg-secondary);" id="relatedSection" style="display:none;">
+<div class="container">
+    <div class="section-header"><span class="label">You May Also Like</span><h2>Related Products</h2></div>
+    <div class="products-grid" id="relatedGrid"></div>
+</div>
+</section>
+
+<footer class="footer">
+    <div class="footer-wave"><svg viewBox="0 0 1440 100" preserveAspectRatio="none"><path d="M0,40 C360,100 720,0 1080,60 C1260,90 1380,40 1440,50 L1440,100 L0,100 Z" fill="currentColor"/></svg></div>
+    <div class="container"><div class="footer-bottom"><p>&copy; 2026 ÉLÉGANCE. All rights reserved.</p></div></div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+<script src="js/main.js"></script>
+<script>
+$(document).ready(function() {
+    const slug = new URLSearchParams(window.location.search).get('slug');
+    if (!slug) { window.location.href = 'shop.html'; return; }
+
+    $.get('api/products.php?action=single&slug=' + slug, function(p) {
+        if (p.error) { window.location.href = 'shop.html'; return; }
+        document.title = p.name + ' | ÉLÉGANCE';
+
+        // Breadcrumb
+        $('#breadcrumb').html('<a href="index.html">Home</a> <i class="fas fa-chevron-right"></i> <a href="shop.html">Shop</a> <i class="fas fa-chevron-right"></i> <a href="shop.html?category='+p.cat_slug+'">'+p.category_name+'</a> <i class="fas fa-chevron-right"></i> <span>'+p.name+'</span>');
+
+        const price = p.sale_price || p.price;
+        const sizes = (p.sizes || '6,7,8,9,10').split(',');
+        let sizeHtml = '';
+        sizes.forEach(function(s, i) {
+            sizeHtml += '<button class="size-option '+(i===0?'active':'')+'" data-size="'+s.trim()+'">UK '+s.trim()+'</button>';
+        });
+
+        let priceHtml = '<span class="current" style="font-size:28px;">' + formatPrice(price) + '</span>';
+        if (p.sale_price) {
+            const disc = Math.round(((p.price - p.sale_price) / p.price) * 100);
+            priceHtml += ' <span class="original" style="font-size:18px;">' + formatPrice(p.price) + '</span>';
+            priceHtml += ' <span class="discount">' + disc + '% OFF</span>';
+        }
+
+        let html = '<div class="product-gallery"><div class="gallery-main"><img src="'+(p.image||'')+'" alt="'+p.name+'"></div></div>';
+        html += '<div class="product-detail-info">';
+        html += '<span class="product-category">'+p.category_name+'</span>';
+        html += '<h1>'+p.name+'</h1>';
+        html += '<div class="product-price" style="margin:16px 0;">'+priceHtml+'</div>';
+        html += '<p class="detail-desc">'+p.description+'</p>';
+        html += '<div class="detail-section"><h4>Select Size</h4><div class="size-grid">'+sizeHtml+'</div></div>';
+        html += '<div class="detail-section"><h4>Quantity</h4><div class="qty-control"><button onclick="changeQty(-1)">−</button><input type="number" id="quantityInput" value="1" min="1" max="10"><button onclick="changeQty(1)">+</button></div></div>';
+        html += '<div class="detail-actions"><button class="btn btn-primary btn-lg add-to-cart-btn" data-id="'+p.id+'"><i class="fas fa-shopping-bag"></i> Add to Cart</button></div>';
+        html += '<div class="detail-meta"><div><i class="fas fa-truck"></i> Free shipping on orders above ₹2,000</div><div><i class="fas fa-undo"></i> 30-day easy returns</div><div><i class="fas fa-check-circle"></i> '+(p.stock>0?'In Stock ('+p.stock+')':'Out of Stock')+'</div></div>';
+        html += '</div>';
+        $('#productDetail').html(html);
+
+        // Related
+        if (p.related && p.related.length > 0) {
+            $('#relatedGrid').html(renderProductCards(p.related));
+            $('#relatedSection').show();
+            checkFadeIn();
+        }
+    });
+});
+
+function changeQty(d) {
+    const inp = document.getElementById('quantityInput');
+    let v = parseInt(inp.value) + d;
+    if (v < 1) v = 1; if (v > 10) v = 10;
+    inp.value = v;
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Products | Admin</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/admin.css">
+    <link rel="stylesheet" href="../css/auth.css">
+</head>
+<body class="admin-body">
+<div class="admin-layout">
+    <aside class="admin-sidebar">
+        <div class="admin-logo"><h2>ÉLÉGANCE</h2><span>Admin Panel</span></div>
+        <nav class="admin-nav">
+            <a href="index.html" class="admin-nav-link"><i class="fas fa-th-large"></i> Dashboard</a>
+            <a href="products.html" class="admin-nav-link active"><i class="fas fa-shoe-prints"></i> Products</a>
+            <a href="orders.html" class="admin-nav-link"><i class="fas fa-shopping-cart"></i> Orders</a>
+            <a href="categories.html" class="admin-nav-link"><i class="fas fa-tags"></i> Categories</a>
+            <a href="users.html" class="admin-nav-link"><i class="fas fa-users"></i> Users</a>
+        </nav>
+        <div class="admin-sidebar-footer"><a href="#" id="adminLogout"><i class="fas fa-sign-out-alt"></i> Logout</a></div>
+    </aside>
+    <main class="admin-main">
+        <header class="admin-header"><h1>Manage Products</h1><div class="admin-user"><span id="adminName"></span><i class="fas fa-crown" style="color:var(--gold);"></i></div></header>
+
+        <!-- Add/Edit Form -->
+        <div class="admin-card" style="margin-bottom:32px;">
+            <div class="admin-card-header"><h3 id="formTitle">Add New Product</h3><button id="cancelEdit" class="btn btn-outline" style="padding:8px 16px;font-size:12px;display:none;">Cancel Edit</button></div>
+            <form class="admin-form" id="productForm">
+                <input type="hidden" name="id" id="prodId" value="0">
+                <div class="admin-form-grid">
+                    <div class="form-group"><label>Product Name *</label><input type="text" name="name" id="prodName" required></div>
+                    <div class="form-group"><label>Category *</label><select name="category_id" id="prodCat" required></select></div>
+                    <div class="form-group"><label>Price (₹) *</label><input type="number" step="0.01" name="price" id="prodPrice" required></div>
+                    <div class="form-group"><label>Sale Price (₹)</label><input type="number" step="0.01" name="sale_price" id="prodSale"></div>
+                    <div class="form-group" style="grid-column:1/-1;"><label>Image URL *</label><input type="url" name="image" id="prodImage" required placeholder="https://images.unsplash.com/..."></div>
+                    <div class="form-group" style="grid-column:1/-1;"><label>Description</label><textarea name="description" id="prodDesc" rows="3"></textarea></div>
+                    <div class="form-group"><label>Sizes (comma-separated)</label><input type="text" name="sizes" id="prodSizes" value="6,7,8,9,10,11"></div>
+                    <div class="form-group"><label>Stock</label><input type="number" name="stock" id="prodStock" value="100"></div>
+                    <div class="form-group"><label>Status</label><select name="status" id="prodStatus"><option value="active">Active</option><option value="inactive">Inactive</option></select></div>
+                    <div class="form-group" style="display:flex;gap:20px;align-items:center;">
+                        <label style="display:flex;gap:6px;align-items:center;cursor:pointer;"><input type="checkbox" name="featured" id="prodFeatured"> Featured</label>
+                        <label style="display:flex;gap:6px;align-items:center;cursor:pointer;"><input type="checkbox" name="bestseller" id="prodBest"> Bestseller</label>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary" style="margin-top:16px;" id="formBtn"><i class="fas fa-plus"></i> Add Product</button>
+            </form>
+        </div>
+
+        <!-- Products Table -->
+        <div class="admin-card">
+            <div class="admin-card-header"><h3 id="tableTitle">All Products</h3></div>
+            <div class="admin-table-wrap"><table class="admin-table">
+                <thead><tr><th>Image</th><th>Name</th><th>Category</th><th>Price</th><th>Stock</th><th>Status</th><th>Actions</th></tr></thead>
+                <tbody id="productsTable"></tbody>
+            </table></div>
+        </div>
+    </main>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+<script src="../js/admin.js"></script>
+<script>
+function loadProducts() {
+    $.get('../api/products.php?action=all', function(products) {
+        $('#tableTitle').text('All Products (' + products.length + ')');
+        let html = '';
+        products.forEach(function(p) {
+            let priceHtml = p.sale_price ? '<span style="text-decoration:line-through;color:#999;">₹'+parseFloat(p.price).toFixed(2)+'</span><br><strong>₹'+parseFloat(p.sale_price).toFixed(2)+'</strong>' : '<strong>₹'+parseFloat(p.price).toFixed(2)+'</strong>';
+            let badges = '';
+            if (p.featured) badges += '<span class="mini-badge">Featured</span>';
+            if (p.bestseller) badges += '<span class="mini-badge gold">Best</span>';
+            html += '<tr><td><img src="'+(p.image||'')+'" style="width:50px;height:50px;object-fit:cover;border-radius:6px;"></td>';
+            html += '<td><strong>'+p.name+'</strong> '+badges+'</td>';
+            html += '<td>'+(p.category_name||'')+'</td><td>'+priceHtml+'</td><td>'+p.stock+'</td>';
+            html += '<td><span class="status-badge status-'+p.status+'">'+p.status.charAt(0).toUpperCase()+p.status.slice(1)+'</span></td>';
+            html += '<td class="actions-cell"><button class="action-btn edit" onclick="editProduct('+p.id+')"><i class="fas fa-edit"></i></button>';
+            html += '<button class="action-btn delete" onclick="deleteProduct('+p.id+')"><i class="fas fa-trash"></i></button></td></tr>';
+        });
+        $('#productsTable').html(html);
+    });
+}
+
+function loadCategories() {
+    $.get('../api/categories.php?action=list', function(cats) {
+        let html = '';
+        cats.forEach(function(c) { html += '<option value="'+c.id+'">'+c.name+'</option>'; });
+        $('#prodCat').html(html);
+    });
+}
+
+function editProduct(id) {
+    $.get('../api/admin.php?action=get_product&id=' + id, function(p) {
+        $('#prodId').val(p.id); $('#prodName').val(p.name); $('#prodCat').val(p.category_id);
+        $('#prodPrice').val(p.price); $('#prodSale').val(p.sale_price || '');
+        $('#prodImage').val(p.image); $('#prodDesc').val(p.description);
+        $('#prodSizes').val(p.sizes); $('#prodStock').val(p.stock);
+        $('#prodStatus').val(p.status);
+        $('#prodFeatured').prop('checked', p.featured == 1);
+        $('#prodBest').prop('checked', p.bestseller == 1);
+        $('#formTitle').text('Edit Product'); $('#formBtn').html('<i class="fas fa-save"></i> Update Product');
+        $('#cancelEdit').show();
+        window.scrollTo({top: 0, behavior: 'smooth'});
+    });
+}
+
+function deleteProduct(id) {
+    if (!confirm('Delete this product?')) return;
+    $.post('../api/admin.php', { action:'delete_product', id: id }, function(res) {
+        if (res.success) loadProducts();
+    });
+}
+
+$('#cancelEdit').on('click', function() {
+    $('#productForm')[0].reset(); $('#prodId').val(0);
+    $('#formTitle').text('Add New Product'); $('#formBtn').html('<i class="fas fa-plus"></i> Add Product');
+    $(this).hide();
+});
+
+$('#productForm').on('submit', function(e) {
+    e.preventDefault();
+    $.post('../api/admin.php', $(this).serialize() + '&action=save_product', function(res) {
+        if (res.success) {
+            alert(res.message);
+            $('#productForm')[0].reset(); $('#prodId').val(0);
+            $('#formTitle').text('Add New Product'); $('#formBtn').html('<i class="fas fa-plus"></i> Add Product');
+            $('#cancelEdit').hide();
+            loadProducts();
+        }
+    });
+});
+
+$(document).ready(function() { loadCategories(); loadProducts(); });
+</script>
+</body>
+</html>

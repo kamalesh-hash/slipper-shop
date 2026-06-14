@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | ÉLÉGANCE</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/admin.css">
+    <link rel="stylesheet" href="../css/auth.css">
+</head>
+<body class="admin-body">
+<div class="admin-layout">
+    <!-- Sidebar -->
+    <aside class="admin-sidebar">
+        <div class="admin-logo"><h2>ÉLÉGANCE</h2><span>Admin Panel</span></div>
+        <nav class="admin-nav">
+            <a href="index.html" class="admin-nav-link active"><i class="fas fa-th-large"></i> Dashboard</a>
+            <a href="products.html" class="admin-nav-link"><i class="fas fa-shoe-prints"></i> Products</a>
+            <a href="orders.html" class="admin-nav-link"><i class="fas fa-shopping-cart"></i> Orders</a>
+            <a href="categories.html" class="admin-nav-link"><i class="fas fa-tags"></i> Categories</a>
+            <a href="users.html" class="admin-nav-link"><i class="fas fa-users"></i> Users</a>
+        </nav>
+        <div class="admin-sidebar-footer"><a href="#" id="adminLogout"><i class="fas fa-sign-out-alt"></i> Logout</a></div>
+    </aside>
+    <main class="admin-main">
+        <header class="admin-header"><h1>Dashboard</h1><div class="admin-user"><span id="adminName"></span><i class="fas fa-crown" style="color:var(--gold);"></i></div></header>
+        <div class="stats-grid" id="statsGrid"><!-- JS --></div>
+        <div class="admin-card" style="margin-top:32px;">
+            <div class="admin-card-header"><h3>Recent Orders</h3></div>
+            <div class="admin-table-wrap"><table class="admin-table">
+                <thead><tr><th>Order #</th><th>Customer</th><th>Total</th><th>Status</th><th>Date</th></tr></thead>
+                <tbody id="recentOrders"></tbody>
+            </table></div>
+        </div>
+    </main>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+<script src="../js/admin.js"></script>
+<script>
+$(document).ready(function() {
+    // Load stats
+    $.get('../api/admin.php?action=stats', function(s) {
+        let html = '';
+        const cards = [
+            {icon:'shoe-prints',bg:'linear-gradient(135deg,#c9a96e,#e8d5b0)',val:s.products,label:'Products'},
+            {icon:'shopping-cart',bg:'linear-gradient(135deg,#2d6a4f,#40916c)',val:s.orders,label:'Orders'},
+            {icon:'users',bg:'linear-gradient(135deg,#1a1a1a,#444)',val:s.users,label:'Customers'},
+            {icon:'rupee-sign',bg:'linear-gradient(135deg,#9d0208,#dc2f02)',val:'₹'+parseFloat(s.revenue).toFixed(2),label:'Revenue'}
+        ];
+        cards.forEach(function(c) {
+            html += '<div class="stat-card"><div class="stat-icon" style="background:'+c.bg+'"><i class="fas fa-'+c.icon+'"></i></div><div class="stat-info"><h3>'+c.val+'</h3><span>'+c.label+'</span></div></div>';
+        });
+        $('#statsGrid').html(html);
+    });
+    // Recent orders
+    $.get('../api/orders.php?action=list', function(orders) {
+        if (!orders.length) { $('#recentOrders').html('<tr><td colspan="5" style="text-align:center;padding:40px;">No orders yet</td></tr>'); return; }
+        let html = '';
+        orders.slice(0,10).forEach(function(o) {
+            html += '<tr><td><strong>#'+o.id+'</strong></td><td>'+o.full_name+'</td><td>₹'+parseFloat(o.total).toFixed(2)+'</td>';
+            html += '<td><span class="status-badge status-'+o.status+'">'+o.status.charAt(0).toUpperCase()+o.status.slice(1)+'</span></td>';
+            html += '<td>'+new Date(o.created_at).toLocaleDateString()+'</td></tr>';
+        });
+        $('#recentOrders').html(html);
+    });
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cart | ÉLÉGANCE</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/pages.css">
+</head>
+<body>
+<div class="top-bar"><div class="container"><div class="top-bar-left"><span><i class="fas fa-truck"></i> Free shipping on orders above ₹2,000</span></div><div class="top-bar-right" id="topBarAuth"></div></div></div>
+<nav class="navbar" id="navbar"><div class="container">
+    <a href="index.html" class="nav-logo"><span class="logo-text">ÉLÉGANCE</span><span class="logo-sub">Luxury Slippers</span></a>
+    <div class="nav-links" id="navLinks">
+        <a href="index.html" class="nav-link">Home</a><a href="shop.html" class="nav-link">Shop</a>
+        <a href="cart.html" class="nav-link nav-cart active"><i class="fas fa-shopping-bag"></i><span class="cart-badge" id="cartBadge">0</span></a>
+    </div>
+    <button class="nav-toggle" id="navToggle"><span></span><span></span><span></span></button>
+</div></nav>
+
+<section class="page-header"><div class="container"><h1>Shopping Cart</h1><p>Review your luxury selections</p></div></section>
+
+<section class="section" style="padding-top:40px;">
+<div class="container">
+    <div id="cartContent"><!-- Loaded via JS --></div>
+</div>
+</section>
+
+<footer class="footer">
+    <div class="footer-wave"><svg viewBox="0 0 1440 100" preserveAspectRatio="none"><path d="M0,40 C360,100 720,0 1080,60 C1260,90 1380,40 1440,50 L1440,100 L0,100 Z" fill="currentColor"/></svg></div>
+    <div class="container"><div class="footer-bottom"><p>&copy; 2026 ÉLÉGANCE. All rights reserved.</p></div></div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+<script src="js/main.js"></script>
+<script>
+function loadCart() {
+    $.get('api/cart.php?action=get', function(data) {
+        $('#cartBadge').text(data.cartCount);
+        if (!data.items || data.items.length === 0) {
+            $('#cartContent').html('<div class="empty-state"><i class="fas fa-shopping-bag" style="font-size:64px;color:var(--gold-light);"></i><h3>Your cart is empty</h3><p>Discover our luxury collection</p><a href="shop.html" class="btn btn-primary" style="margin-top:20px;">Shop Now</a></div>');
+            return;
+        }
+        let rows = '';
+        data.items.forEach(function(item) {
+            rows += '<div class="cart-row" data-id="'+item.id+'">';
+            rows += '<div class="cart-product"><img src="'+(item.image||'')+'" alt="'+item.name+'"><div><h4><a href="product.html?slug='+item.slug+'">'+item.name+'</a></h4><span class="cart-size">Size: UK '+item.size+'</span><span class="cart-unit-price">'+formatPrice(item.effective_price)+'</span></div></div>';
+            rows += '<div class="cart-qty"><button class="qty-btn" data-action="decrease">−</button><span class="qty-value">'+item.quantity+'</span><button class="qty-btn" data-action="increase">+</button></div>';
+            rows += '<div class="cart-total"><span class="item-total">'+formatPrice(item.item_total)+'</span></div>';
+            rows += '<button class="cart-remove"><i class="fas fa-trash-alt"></i></button>';
+            rows += '</div>';
+        });
+        let html = '<div class="cart-layout"><div class="cart-items">'+rows+'</div>';
+        html += '<div class="cart-summary"><h3>Order Summary</h3>';
+        html += '<div class="summary-row"><span>Subtotal</span><span id="cartSubtotal">'+formatPrice(data.subtotal)+'</span></div>';
+        html += '<div class="summary-row"><span>Shipping</span><span>'+(data.shipping===0?'Free':formatPrice(data.shipping))+'</span></div>';
+        html += '<div class="summary-row summary-total"><span>Total</span><span id="cartTotal">'+formatPrice(data.total)+'</span></div>';
+        html += '<a href="checkout.html" class="btn btn-primary btn-block" style="margin-top:20px;"><i class="fas fa-lock"></i> Proceed to Checkout</a>';
+        html += '<a href="shop.html" class="btn btn-outline btn-block" style="margin-top:8px;">Continue Shopping</a></div></div>';
+        $('#cartContent').html(html);
+    });
+}
+
+$(document).ready(function() {
+    loadCart();
+
+    $(document).on('click', '.qty-btn', function() {
+        const row = $(this).closest('.cart-row');
+        $.post('api/cart.php', { action:'update', cart_id: row.data('id'), type: $(this).data('action') }, function(res) {
+            if (res.success) loadCart();
+        });
+    });
+
+    $(document).on('click', '.cart-remove', function() {
+        const row = $(this).closest('.cart-row');
+        $.post('api/cart.php', { action:'remove', cart_id: row.data('id') }, function(res) {
+            if (res.success) { showToast('success','Item removed'); loadCart(); }
+        });
+    });
+});
+</script>
+</body>
+</html>
